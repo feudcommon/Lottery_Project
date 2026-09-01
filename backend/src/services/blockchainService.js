@@ -4,6 +4,13 @@ const { AppError } = require("../middleware/errorHandler");
 const RPC_URL = process.env.RPC_URL;
 const BACKEND_PRIVATE_KEY = process.env.BACKEND_PRIVATE_KEY;
 const LLT_CONTRACT_ADDRESS = process.env.LLT_CONTRACT_ADDRESS;
+// Block explorer base (tx path) for whichever network RPC_URL points at.
+// Defaults to the SCAI explorer for backwards compatibility; set
+// EXPLORER_TX_URL to e.g. https://sepolia.etherscan.io/tx when RPC_URL
+// points at Sepolia instead.
+const EXPLORER_TX_URL =
+  process.env.EXPLORER_TX_URL || "https://explorer.securechain.ai/tx";
+const NETWORK_LABEL = process.env.NETWORK_LABEL || "SCAI Private Network";
 
 const LLT_ABI = [
   "function transfer(address to, uint256 amount) returns (bool)",
@@ -46,7 +53,7 @@ try {
     signer = new ethers.Wallet(BACKEND_PRIVATE_KEY, provider);
     contract = new ethers.Contract(LLT_CONTRACT_ADDRESS, LLT_ABI, signer);
     console.log("Blockchain service initialized");
-    console.log("   Network : SCAI Private Network (Chain ID: 34)");
+    console.log("   Network :", NETWORK_LABEL);
     console.log("   RPC     :", RPC_URL);
     console.log("   Contract:", LLT_CONTRACT_ADDRESS);
   }
@@ -186,7 +193,7 @@ async function sendTokensOnChain(toAddress, amountCoins) {
       mintHash: mintTx.hash,
       transferHash: transferTx.hash,
       blockNumber: transferReceipt.blockNumber,
-      explorerUrl: `https://explorer.securechain.ai/tx/${transferTx.hash}`,
+      explorerUrl: `${EXPLORER_TX_URL}/${transferTx.hash}`,
     };
   } catch (error) {
     console.error("Blockchain error:", error.message);

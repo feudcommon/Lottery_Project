@@ -5,12 +5,15 @@ import { defineChain } from 'viem';
 const projectId = import.meta.env.VITE_REOWN_PROJECT_ID;
 export const isWalletConnectionAvailable = Boolean(projectId);
 
+// All network details are env-driven so switching networks (e.g. SCAI
+// mainnet <-> Sepolia testnet) is a config change, not a code change.
+// Defaults preserve the original SCAI mainnet behavior when unset.
 export const scai = defineChain({
   id: Number(import.meta.env.VITE_CHAIN_ID || '34'),
-  name: 'SCAI Mainnet',
+  name: import.meta.env.VITE_CHAIN_NAME || 'SCAI Mainnet',
   nativeCurrency: {
-    name: 'SCAI',
-    symbol: 'SCAI',
+    name: import.meta.env.VITE_CURRENCY_NAME || 'SCAI',
+    symbol: import.meta.env.VITE_CURRENCY_SYMBOL || 'SCAI',
     decimals: 18,
   },
   rpcUrls: {
@@ -23,7 +26,7 @@ export const scai = defineChain({
   },
   blockExplorers: {
     default: {
-      name: 'SCAI Explorer',
+      name: import.meta.env.VITE_EXPLORER_NAME || 'SCAI Explorer',
       url:
         import.meta.env.VITE_EXPLORER_URL ||
         'https://explorer.securechain.ai',
